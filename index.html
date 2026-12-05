@@ -119,7 +119,7 @@ button:hover{filter:brightness(1.1)}
 <fieldset>
 <legend>Opskriften</legend>
 <textarea id="txt" spellcheck="false" aria-label="Opskriftens tekst"></textarea>
-<div class="btns"><label class="upl" for="img">Foto af opskrift</label><input id="img" type="file" accept="image/*" multiple hidden><button class="ghost" id="ex" type="button">Indsæt eksempel</button><button class="ghost" id="clr" type="button">Ryd</button></div>
+<div class="btns"><label class="upl" for="cam">Tag foto</label><input id="cam" type="file" accept="image/*" capture="environment" hidden><label class="upl" for="img">Vælg billeder</label><input id="img" type="file" accept="image/*" multiple hidden><button class="ghost" id="ex" type="button">Indsæt eksempel</button><button class="ghost" id="clr" type="button">Ryd</button></div>
 <div class="ocr" id="ocr" hidden><div class="bar"><i id="ocrbar"></i></div><span id="ocrtxt"></span></div>
 <label for="size">Størrelse</label>
 <select id="size"></select>
@@ -488,7 +488,7 @@ async function ocr(files){
   fillFromText();render();
   say(`Færdig. ${n===1?'Billedet':'Billederne'} er læst ind. Tjek tallene i teksten, især 1/l, 0/O og parenteser.`,1);
  }catch(e){say(e.message==='net'?'Kunne ikke hente tekstgenkendelsen. Tjek internetforbindelsen.':'Billedet kunne ikke læses: '+e.message,0)}
- $('img').value='';
+ $('img').value='';$('cam').value='';
 }
 function confirm0(){return $('txt').value.trim()===SAMPLE.trim()}
 function clean(t){return t.replace(/[“”]/g,'"').replace(/(\d)\s*[lI|](?=\s*\))/g,'$11').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n')}
@@ -496,6 +496,7 @@ $('out').addEventListener('click',e=>{const n=e.target.closest('.n[title]');if(!
 $('tipx').addEventListener('click',()=>$('tip').hidden=true);
 document.addEventListener('click',e=>{if(!e.target.closest('.n,.pop'))$('tip').hidden=true});
 $('img').addEventListener('change',e=>ocr([...e.target.files]));
+$('cam').addEventListener('change',e=>ocr([...e.target.files]));
 document.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].filter(x=>x.type.startsWith('image/'));if(f.length){e.preventDefault();ocr(f)}});
 render();
 }

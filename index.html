@@ -24,6 +24,16 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;let
 header.band{background:var(--band);color:var(--bandink)}
 header h1{font-size:clamp(30px,4.2vw,46px);text-wrap:balance}
 header p{margin:.5em 0 0;max-width:62ch;opacity:.92}
+header.band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px}
+header .htxt{flex:1 1 30em}
+.vid{position:relative;flex:0 0 auto;width:clamp(200px,22vw,280px);aspect-ratio:16/9;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px rgb(255 255 255/.55),0 6px 18px rgb(0 0 0/.3);background:#000}
+.vid video{display:block;width:100%;height:100%;object-fit:cover}
+.vid button{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;background:linear-gradient(transparent 45%,rgb(0 0 0/.6));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0;font:600 14px Karla,system-ui,sans-serif;color:#fff}
+.vid button .pl{width:52px;height:52px;border-radius:50%;background:rgb(255 255 255/.92);display:grid;place-items:center;box-shadow:0 2px 10px rgb(0 0 0/.35)}
+.vid button .pl::after{content:"";margin-left:5px;border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent var(--band)}
+.vid button span:last-child{position:absolute;bottom:8px;left:0;right:0;text-align:center;text-shadow:0 1px 3px rgb(0 0 0/.6)}
+.vid video:fullscreen{object-fit:contain}
+@media(max-width:600px){.vid{width:220px}}
 .wrap{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(18px,3vw,40px);max-width:1280px;margin:0 auto}
 aside{display:flex;flex-direction:column;gap:14px}
 fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px 14px;margin:0;background:var(--panel)}
@@ -94,8 +104,14 @@ button:hover{filter:brightness(1.1)}
 </head>
 <body>
 <header class="band">
+<div class="htxt">
 <h1>Tilpas strikkeopskriften til dit garn og din fasthed</h1>
 <p>Indsæt opskriften eller et billede af den, vælg størrelse og skriv din egen strikkeprøve. Maske-, pinde- og garntal bliver regnet om, cm-mål bliver stående, og tal der ikke går op i mønstret bliver markeret.</p>
+</div>
+<div class="vid">
+<video id="vid" src="video/strikkeomregneren.mp4" poster="video/plakat.jpg" preload="none"></video>
+<button type="button" id="vidplay" aria-label="Afspil forklaringsvideo i fuld skærm (1 minut)"><span class="pl"></span><span>Se hvordan det virker · 1 min</span></button>
+</div>
 </header>
 <div class="band">
 <div class="wrap">
@@ -482,6 +498,24 @@ document.addEventListener('click',e=>{if(!e.target.closest('.n,.pop'))$('tip').h
 $('img').addEventListener('change',e=>ocr([...e.target.files]));
 document.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].filter(x=>x.type.startsWith('image/'));if(f.length){e.preventDefault();ocr(f)}});
 render();
+}
+{
+const v=document.getElementById('vid'),b=document.getElementById('vidplay');
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const done=()=>{v.pause();v.controls=false;b.hidden=false};
+b.addEventListener('click',()=>{
+ b.hidden=true;v.controls=true;
+ const p=v.play();if(p&&p.catch)p.catch(()=>{});
+ try{
+  if(v.requestFullscreen)v.requestFullscreen().catch(()=>{});
+  else if(v.webkitRequestFullscreen)v.webkitRequestFullscreen();
+  else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();
+ }catch(e){}
+});
+document.addEventListener('fullscreenchange',()=>{if(!fsEl())done()});
+document.addEventListener('webkitfullscreenchange',()=>{if(!fsEl())done()});
+v.addEventListener('webkitendfullscreen',done);
+v.addEventListener('ended',()=>{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else if(v.webkitDisplayingFullscreen&&v.webkitExitFullscreen)v.webkitExitFullscreen();done();v.currentTime=0});
 }
 </script>
 </body>

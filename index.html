@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strikkeopskrift-omregner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday hobby tool, warm but precise
+   IDEA a pattern leaflet beside a measured gauge swatch
+   PICTURE two 10 x 10 cm swatches knitted as V-stitch grids, pattern vs Amalie, with the size consequence in large type
+   COLOUR mulberry wool band, white paper, blush support, ochre for warnings, teal for fits
+   TYPE Fraunces display + Karla text
+   LAYOUT laptop: inputs column left, swatches + adapted pattern right; phone: title, swatches, inputs, pattern */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161014);--ink:light-dark(#241a20,#f2e9ee);--mute:light-dark(#6d5a64,#b9a6b0);--band:light-dark(#7a1f4e,#4a1230);--bandink:#fff;--soft:light-dark(#f8e6ee,#2a1a22);--line:light-dark(#e6d3dc,#3d2a33);--warn:light-dark(#9a5300,#f0b45c);--warnbg:light-dark(#fdedd0,#3a2a10);--ok:light-dark(#0d6b63,#6ad1c4);--okbg:light-dark(#dff3ef,#10302c);--info:light-dark(#3b4f9c,#a9b8f5);--panel:light-dark(#fff,#1e161b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Karla,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;letter-spacing:-.02em;margin:0}
+.band{padding:clamp(22px,3vw,40px) max(4vw,16px)}
+header.band{background:var(--band);color:var(--bandink)}
+header h1{font-size:clamp(30px,4.2vw,46px);text-wrap:balance}
+header p{margin:.5em 0 0;max-width:62ch;opacity:.92}
+.wrap{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(18px,3vw,40px);max-width:1280px;margin:0 auto}
+aside{display:flex;flex-direction:column;gap:14px}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px 14px;margin:0;background:var(--panel)}
+legend{font-weight:700;padding:0 6px}
+label{display:block;font-size:14px;color:var(--mute);margin-top:8px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+input,select,textarea{font:16px/1.4 Karla,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-height:44px}
+textarea{min-height:220px;resize:vertical;font-size:14px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--band) 55%,transparent);outline-offset:1px}
+.found{font-size:13px;color:var(--ok)}
+button{font:600 15px Karla,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--band);background:var(--band);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button:hover{filter:brightness(1.1)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.upl{display:inline-flex;align-items:center;font:600 15px Karla,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;background:var(--band);color:#fff;cursor:pointer;margin:0}
+.upl:focus-within,.upl:hover{filter:brightness(1.1)}
+.ocr{margin-top:10px;font-size:14px;color:var(--mute)}
+.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin-bottom:4px}
+.bar i{display:block;height:100%;width:0;background:var(--band);transition:width .2s}
+.pic{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:center;background:var(--soft);border-radius:14px;padding:18px}
+.sw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.sw figure{margin:0}
+.sw svg{width:100%;aspect-ratio:1;display:block;border-radius:6px}
+.sw figcaption{font-size:14px;margin-top:6px}
+.sw b{display:block;font-size:15px}
+.big{font-family:Fraunces,Georgia,serif;font-size:clamp(28px,3.6vw,44px);line-height:1.05;margin:4px 0 8px}
+.lead{font-size:16px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:16px 0}
+.stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+.stat span{display:block;font-size:13px;color:var(--mute)}
+.stat strong{font-size:22px;white-space:nowrap}
+.alerts{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.alerts li{background:var(--warnbg);border-radius:8px;padding:10px 12px;font-size:15px}
+.alerts li.tip{background:var(--soft)}
+.paper{border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,32px);background:var(--panel)}
+.paperhead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px}
+.paperhead h2{font-size:28px}
+.tg{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);margin:0}
+.tg input{width:22px;min-height:22px}
+#out p{margin:0 0 .55em;max-width:75ch}
+#out h3{font-size:21px;margin:1.1em 0 .4em}
+#out h3:first-child{margin-top:0}
+.n{font-weight:700;border-radius:4px;padding:0 3px;white-space:nowrap;cursor:help}
+.n.ok{background:var(--okbg);color:var(--ok)}
+.n.warn{background:var(--warnbg);color:var(--warn)}
+.n.info{color:var(--info)}
+.n.keep{font-weight:400;cursor:default}
+.n sup{font-size:11px;margin-left:1px}
+.o{display:none;font-weight:400;font-size:13px;color:var(--mute);text-decoration:line-through;margin-left:3px}
+.showo .o{display:inline}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:0 0 14px}
+.notes{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+.notes h3{font-size:19px;margin-bottom:8px}
+.notes ol{margin:0;padding-left:1.4em;display:grid;gap:6px;font-size:15px}
+.small{font-size:13px;color:var(--mute)}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}main{order:-1}aside{order:0}.pic{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.paperhead h2{font-size:24px}}
+@media(prefers-reduced-motion:no-preference){.sw svg path{transition:opacity .3s}}
+</style>
+</head>
+<body>
+<header class="band">
+<h1>Tilpas strikkeopskriften til dit garn og din fasthed</h1>
+<p>Indsæt opskriften eller et billede af den, vælg størrelse og skriv din egen strikkeprøve. Maske-, pinde- og garntal bliver regnet om, cm-mål bliver stående, og tal der ikke går op i mønstret bliver markeret.</p>
+</header>
+<div class="band">
+<div class="wrap">
+<aside>
+<fieldset>
+<legend>Opskriften</legend>
+<textarea id="txt" spellcheck="false" aria-label="Opskriftens tekst"></textarea>
+<div class="btns"><label class="upl" for="img">Læs fra billede</label><input id="img" type="file" accept="image/*" multiple hidden><button class="ghost" id="ex" type="button">Indsæt eksempel</button><button class="ghost" id="clr" type="button">Ryd</button></div>
+<div class="ocr" id="ocr" hidden><div class="bar"><i id="ocrbar"></i></div><span id="ocrtxt"></span></div>
+<label for="size">Størrelse</label>
+<select id="size"></select>
+</fieldset>
+<fieldset>
+<legend>Strikkefasthed pr. 10 cm</legend>
+<div class="row2">
+<div><label for="st">Opskrift, masker</label><input id="st" type="number" inputmode="decimal" step="0.5" min="1"></div>
+<div><label for="row">Opskrift, pinde</label><input id="row" type="number" inputmode="decimal" step="0.5" min="1"></div>
+<div><label for="myst">Din, masker</label><input id="myst" type="number" inputmode="decimal" step="0.5" min="1"></div>
+<div><label for="myrow">Din, pinde</label><input id="myrow" type="number" inputmode="decimal" step="0.5" min="1"></div>
+</div>
+<div class="found" id="gfound"></div>
+</fieldset>
+<fieldset>
+<legend>Størrelse og pind</legend>
+<div class="row2">
+<div><label for="tw">Ønsket overvidde, cm</label><input id="tw" type="number" inputmode="decimal" min="1" placeholder="som opskrift"></div>
+<div><label for="ndl">Din pind, mm</label><input id="ndl" type="number" inputmode="decimal" step="0.25" min="1" placeholder="valgfri"></div>
+</div>
+<div class="small" id="wfound"></div>
+<label for="rep">Ekstra mønsterrapport (fx 12 eller 10+1)</label>
+<input id="rep" type="text" placeholder="findes automatisk">
+</fieldset>
+<fieldset>
+<legend>Garn</legend>
+<div class="row2">
+<div><label for="mpg">Opskrift, m pr. 50 g</label><input id="mpg" type="number" inputmode="decimal" min="1"></div>
+<div><label for="fib">Dit garns fiber</label><select id="fib"><option value="uld">Uld</option><option value="sw">Superwash-uld</option><option value="bom">Bomuld</option><option value="hor">Hør / silke</option><option value="alp">Alpaka</option><option value="moh">Mohair</option><option value="akr">Akryl / blanding</option></select></div>
+<div><label for="mylen">Dit garn, m pr. nøgle</label><input id="mylen" type="number" inputmode="decimal" min="1"></div>
+<div><label for="myg">Dit garn, g pr. nøgle</label><input id="myg" type="number" inputmode="decimal" min="1"></div>
+</div>
+</fieldset>
+</aside>
+<main>
+<section class="pic" aria-label="Strikkeprøver">
+<div class="sw">
+<figure><svg id="s1" viewBox="0 0 100 100" role="img" aria-label="Opskriftens strikkeprøve"></svg><figcaption><b>Opskriften</b><span id="c1"></span></figcaption></figure>
+<figure><svg id="s2" viewBox="0 0 100 100" role="img" aria-label="Din strikkeprøve"></svg><figcaption><b>Din prøve</b><span id="c2"></span></figcaption></figure>
+</div>
+<div><div class="small">Hvis du strikker opskriften uden at regne om</div><div class="big" id="big"></div><p class="lead" id="lead"></p></div>
+</section>
+<div class="stats" id="stats"></div>
+<ul class="alerts" id="alerts"></ul>
+<section class="paper">
+<div class="paperhead"><h2>Din tilpassede opskrift</h2><div class="btns" style="margin:0"><label class="tg"><input type="checkbox" id="showo"> Vis opskriftens tal</label><button id="copy" type="button">Kopiér tekst</button></div></div>
+<div class="legend"><span><span class="n ok">168</span> omregnet</span><span><span class="n warn">172</span> tjek, se note</span><span><span class="n info">5 cm</span> mål, uændret</span></div>
+<div id="out"></div>
+<div class="notes" id="notes"></div>
+</section>
+<p class="small">Eksemplet er en opdigtet opskrift, så værktøjet kan prøves. Billeder læses i din egen browser og sendes ingen steder hen. Dine indtastninger gemmes kun i denne browser. Resultatet er en beregning: lav altid en strikkeprøve i det rigtige mønster, vask den, og mål igen.</p>
+</main>
+</div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SAMPLE=`Sweater med hulmønster
+
+Størrelser: S (M) L (XL)
+Overvidde: 92 (100) 108 (120) cm
+Hel længde: 58 (60) 62 (64) cm
+Garn: 350 (400) 450 (500) g uldgarn à 125 m pr. 50 g
+Pinde: rundpind 3,5 og 4,5 mm
+Strikkefasthed: 20 m og 28 p glatstrik på pind 4,5 = 10 x 10 cm
+Hulmønster: deleligt med 8 m.
+
+Krop
+Slå 184 (200) 216 (240) m op på rundpind 3,5 og strik rib (2 r, 2 vr) rundt i 5 cm.
+Skift til rundpind 4,5 og strik hulmønster, til arbejdet måler 38 (39) 40 (41) cm.
+Luk 8 m af i hver side til ærmegab = 84 (92) 100 (112) m til både for- og bagstykke.
+
+Ærmer
+Slå 44 (48) 48 (52) m op på strømpepind 3,5 og strik rib (2 r, 2 vr) i 5 cm.
+Skift til pind 4,5 og strik glatstrik. Tag 1 m ud i hver side af ærmet hver 8. omg 10 (11) 13 (14) gange = 64 (70) 74 (80) m.
+Strik til ærmet måler 46 (47) 47 (48) cm. Luk 8 m af midt under ærmet = 56 (62) 66 (72) m.
+
+Bærestykke
+Saml krop og ærmer på rundpind 4,5 = 280 (308) 332 (368) m.
+Tag ind 8 m (2 m ved hver raglanlinje) på hver 2. omg 20 (22) 24 (26) gange = 120 (132) 140 (160) m.
+
+Halskant
+Skift til rundpind 3,5 og strik rib (2 r, 2 vr) i 3 cm. Luk løst af i rib.`;
+const FIB={uld:'Uld er elastisk og tilgivende, og ribben trækker pænt sammen.',sw:'Superwash-uld vokser ofte i længden ved vask. Mål prøven efter vask og tørring, og regn med den fasthed.',bom:'Bomuld har næsten ingen elasticitet: ribben trækker ikke sammen, og trøjen bliver tung og kan hænge. Overvej færre masker i ribben eller en mindre pind til den.',hor:'Hør og silke er uelastiske og falder tungt. Mønstre med meget struktur står mindre tydeligt frem.',alp:'Alpaka er tungt og vokser i både længde og bredde. Overvej en tættere fasthed eller en lidt kortere krop.',moh:'Mohair gør det svært at se maskerne og at tælle prøven. Hulmønstre bliver luftige, men sløres let.',akr:'Akryl og blandinger kan ikke vådblokkes på samme måde som uld, så hulmønstre åbner sig mindre.'};
+const IDS=['txt','size','st','row','myst','myrow','tw','ndl','rep','mpg','fib','mylen','myg'];
+const L='a-zA-ZæøåÆØÅéÉ';
+const NUMRE=/\d+(?:,\d+)?/g;
+const num=s=>parseFloat(String(s).replace(',','.'));
+const fmt=(x,d=0)=>(Math.round(x*10**d)/10**d).toLocaleString('da-DK',{maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const val=id=>{const v=num($(id).value);return isFinite(v)&&v>0?v:null};
+
+function detect(t){
+ const d={reps:[]};
+ const sm=t.match(/størrelse[r]?\s*:?[ \t]*([^\n]+)/i);
+ if(sm){const tk=sm[1].split(/[\s()\-–\/,]+/).filter(s=>s&&s!=='og'&&s.length<9);if(tk.length>1)d.sizes=tk}
+ const gm=t.match(/fasthed[^\n]{0,140}/i);
+ if(gm){const a=gm[0].match(new RegExp('(\\d+(?:,\\d+)?)\\s*(?:m|masker)(?![' + L + '])','i')),b=gm[0].match(new RegExp('(\\d+(?:,\\d+)?)\\s*(?:p|pinde|omg|omgange|rækker)(?![' + L + '])','i'));if(a)d.st=num(a[1]);if(b)d.row=num(b[1])}
+ const mm=t.match(/(\d+(?:,\d+)?)\s*m(?:eter)?\s*(?:pr\.?|per|på|\/)\s*(\d+)\s*g/i);
+ if(mm)d.mpg=num(mm[1])/num(mm[2])*50;
+ const add=(m,o)=>{m=+m;o=+(o||0);if(m>2&&m<=60&&!d.reps.some(r=>r.m===m&&r.o===o))d.reps.push({m,o})};
+ for(const x of t.matchAll(/deleli[gt]+\s+med\s+(\d+)(?:\s*m(?:asker)?)?(?:\s*\+\s*(\d+))?/gi))add(x[1],x[2]);
+ for(const x of t.matchAll(/rapport(?:en)?\s+(?:på|af|er)\s+(\d+)\s*m(?:asker)?(?:\s*\+\s*(\d+))?/gi))add(x[1],x[2]);
+ for(const x of t.matchAll(/(\d+)\s*r(?:et)?\s*,\s*(\d+)\s*vr(?:ang)?/gi))add(+x[1]+ +x[2],0);
+ const wl=t.match(/(?:overvidde|brystvidde|omkreds)[^\n]*/i);
+ if(wl)d.wline=wl[0];
+ const nd=[...t.matchAll(/(?:pind\w*\s*(?:nr\.?\s*)?|og\s+)(\d+(?:,\d+)?)(?=\s*(?:mm|og|\s|,|\.|$))/gi)].map(x=>num(x[1])).filter(x=>x>=1.5&&x<=15);
+ if(nd.length)d.mainNeedle=Math.max(...nd);
+ return d;
+}
+
+function groups(line){
+ const out=[];let m,cur=null;NUMRE.lastIndex=0;
+ while((m=NUMRE.exec(line))){
+  const s=m.index,e=s+m[0].length;
+  if(cur){const sep=line.slice(cur.end,s);if(/^\s*\)?\s*[(\-–\/]?\s*$/.test(sep)&&/[()\-–\/]/.test(sep)){cur.vals.push(num(m[0]));cur.end=e;continue}}
+  cur={start:s,end:e,vals:[num(m[0])]};out.push(cur);
+ }
+ for(const g of out){const seg=line.slice(g.start,g.end);if((seg.match(/\(/g)||[]).length>(seg.match(/\)/g)||[]).length){const r=line.slice(g.end).match(/^\s*\)/);if(r)g.end+=r[0].length}}
+ return out;
+}
+
+let S={};
+function pickVal(g){
+ const n=S.nSizes;
+ if(g.vals.length===1)return g.vals[0];
+ if(n&&g.vals.length===n)return g.vals[S.idx];
+ return null;
+}
+
+function nearestRep(ex,r){let k=Math.round((ex-r.o)/r.m);if(k<1)k=1;return k*r.m+r.o}
+function stitch(v,vals,note){
+ const ex=v*S.sf;
+ let best={m:1,o:0};
+ for(const r of [...S.reps,{m:2,o:0}])if(r.m>best.m&&(vals.length>1||v>=3*r.m)&&vals.every(x=>Number.isInteger(x)&&x>=r.m&&(x-r.o)%r.m===0))best=r;
+ const nv=nearestRep(ex,best),dev=(nv-ex)/ex;
+ const rtxt=best.m>2?`deleligt med ${best.m}${best.o?' + '+best.o:''}`:best.m===2?'lige antal':'';
+ let n=`Opskrift ${v} m × ${fmt(S.sf,3)} = ${fmt(ex,1)} m → ${nv} m${rtxt?' ('+rtxt+')':''}.`;
+ let cls='ok';
+ if(best.m>2&&Math.abs(dev)>0.025){
+  cls='warn';
+  const lo=Math.floor((ex-best.o)/best.m)*best.m+best.o,hi=lo+best.m,cm=x=>fmt(x/S.myst*10,1)+' cm';
+  n=`${v} m skulle blive ${fmt(ex,1)} m (${cm(ex)}), men skal være ${rtxt} for at mønstret går op. Vælg ${lo} m (${cm(lo)}) eller ${hi} m (${cm(hi)}). Jeg har valgt ${nv} m. Alternativt kan du justere fastheden med en halv pind.`;
+ }
+ return {t:nv,cls,note:n,kind:'st',ex,rep:best};
+}
+
+function transform(line,g,ctx){
+ const v=pickVal(g);
+ const after=line.slice(g.end),before=line.slice(0,g.start);
+ const raw=line.slice(g.start,g.end);
+ const keep=(t,note)=>({t,cls:'keep',note});
+ const shaping=/\btag\w*\b.*\b(ind|ud)\b|indtag|udtag/i.test(line);
+ const ord=after.match(new RegExp('^\\.\\s*(p|pind|pinde|omg|omgang|omgange|række)(?![' + L + '])','i'));
+ const um=after.match(new RegExp('^\\s*\\)?\\s*(masker|maske|m|pinde|pind|p|omgange|omgang|omg|rækker|cm|mm|gram|g|gange|nøgler|ngl)(?![' + L + '])','i'));
+ const unit=um?um[1].toLowerCase():'';
+ if(v===null){
+  if(g.vals.length>1&&unit==='cm')return keep(raw,'');
+  return keep(raw,'');
+ }
+ if(ord){
+  if(!S.ok)return keep(v,'');
+  const f=shaping?S.rf/S.sf:S.rf,ex=v*f,ni=Math.max(1,Math.round(ex));
+  if(Math.abs(ex-v)<0.15)return {kind:'ord',v,t:v,cls:'ok',note:`Intervallet passer stadig (præcist ${fmt(ex,2)}).`};
+  const a=Math.floor(ex),b=a+1;
+  const alt=Math.abs(ex-ni)>0.3&&a>=1?` Præcist hver ${fmt(ex,2)}.: skift mellem hver ${a}. og hver ${b}. for at ramme højden.`:'';
+  return {kind:'ord',v,t:ni,cls:alt?'warn':'ok',note:`Hver ${v}. bliver hver ${fmt(ex,2)}. med din pindefasthed${shaping?' og det nye maskeantal':''}.${alt}`};
+ }
+ if(!S.ok)return keep(v,'');
+ if(['m','masker','maske'].includes(unit)){
+  if(/^\s*\)?\s*m(eter)?\s*(pr\.?|per|på|\/)\s*\d/i.test(after))return keep(v,'');
+  if(ctx.gauge)return keep(v,'Opskriftens fasthed.');
+  if(/(deleli[gt]+\s+med|rapport\w*\s+(på|af|er)|\+)\s*$/i.test(before))return keep(v,'');
+  if(/(tag|tage|tages)(\s+(ind|ud))?\s*$/i.test(before)||/^\s*m(asker)?\s+(sammen|ud|ind)\b/i.test(after)||v<=3)return {...keep(v,'Antal pr. ud-/indtagning er uændret.'),kind:'per',v};
+  return stitch(v,pickAll(g),'');
+ }
+ if(['p','pinde','pind','omgange','omgang','omg','rækker'].includes(unit)){
+  if(ctx.gauge)return keep(v,'');
+  const ex=v*S.rf;let nv=Math.round(ex);
+  if(pickAll(g).every(x=>x%2===0))nv=Math.max(2,Math.round(ex/2)*2);
+  return {t:nv,cls:'ok',note:`${v} ${unit} × ${fmt(S.rf,3)} = ${fmt(ex,1)} → ${nv}.`};
+ }
+ if(unit==='cm'){
+  if(S.wf!==1&&/vidde|omkreds|bredde/i.test(line)){const nv=Math.round(v*S.wf);return {t:nv,cls:'ok',note:`Ønsket mål: ${fmt(v*S.wf,1)} cm.`}}
+  return {t:v,cls:'info',note:'Mål i cm gælder uændret. Mål dig frem i stedet for at tælle pinde.'};
+ }
+ if(unit==='g'||unit==='gram'){
+  if(/(pr\.?|per|på|à|\/)\s*$/i.test(before))return keep(v,'');
+  const r=S.yarn(v);
+  return {t:r.g,cls:'ok',note:r.note,suf:r.suf};
+ }
+ if(unit==='nøgler'||unit==='ngl'){
+  return keep(v,'Se garnberegningen øverst.');
+ }
+ if(unit==='mm'||/pind\w*\s*(nr\.?\s*)?$/i.test(before)||(/og\s*$/.test(before)&&/^\s*mm/.test(after))){
+  if(S.ndl&&S.mainNeedle){const nv=Math.max(1.5,Math.round((v-S.mainNeedle+S.ndl)*4)/4);return {t:fmt(nv,2),cls:'ok',note:`Opskriftens pind ${fmt(v,2)}, flyttet ligesom din hovedpind (${fmt(S.mainNeedle,2)} → ${fmt(S.ndl,2)}).`}}
+  return keep(fmt(v,2),'Pindestørrelsen er kun et forslag. Brug den pind, der giver din fasthed.');
+ }
+ if(unit==='gange'&&shaping){
+  const ex=v*S.sf,nv=Math.max(1,Math.round(ex));
+  if(nv===v)return {kind:'times',v,t:v,cls:'ok',note:'Antallet passer stadig.'};
+  return {kind:'times',v,t:nv,cls:'warn',note:`${v} gange × ${fmt(S.sf,3)} = ${fmt(ex,1)} → ${nv}. Tjek at du ender på det maskeantal, der står efter lighedstegnet. Ellers ret antallet af gange, så det passer.`};
+ }
+ return keep(v,'');
+}
+function consist(line,gs,rs){
+ const sts=rs.filter(r=>r.kind==='st');
+ const ti=rs.find(r=>r.kind==='times'),od=rs.find(r=>r.kind==='ord'),per=rs.find(r=>r.kind==='per');
+ const eq=line.match(/=\s*\d/);
+ if(S.ok&&ti&&per&&S.last&&eq&&sts.length){
+  const fin=sts[sts.length-1],step=per.v*(/(i\s+(hver|begge)\s+sider?|i\s+hver\s+side)/i.test(line)?2:1);
+  const diff=fin.ex-S.last,times=Math.max(1,Math.round(Math.abs(diff)/step)),end=S.last+Math.sign(diff)*step*times;
+  ti.t=times;ti.cls='ok';ti.note=`Fra ${S.last} m til ca. ${fmt(fin.ex)} m med ${step} m ad gangen = ${times} gange (opskriften: ${ti.v}).`;
+  if(end!==fin.t){fin.note+=` Rettet til ${end} m, så det passer med ${times} gange ${step} m fra ${S.last} m.`;fin.t=end;fin.cls=fin.cls==='warn'?'warn':'ok';const r=fin.rep;if(r&&r.m>2&&(end-r.o)%r.m!==0){fin.cls='warn';fin.note+=` Bemærk: ${end} er ikke deleligt med ${r.m}${r.o?' + '+r.o:''}, så tag en gang mere eller mindre, eller ret fordelingen.`}}
+  if(od){const ex=ti.v*od.v*S.rf/times,ni=Math.max(1,Math.round(ex)),a=Math.floor(ex);od.t=ni;
+   const alt=Math.abs(ex-ni)>0.3&&a>=1;od.cls=alt?'warn':'ok';
+   od.note=`Samme højde som opskriften (${ti.v} × hver ${od.v}. = ${ti.v*od.v} ${'omg'}, × ${fmt(S.rf,3)} for pindefastheden) fordelt på ${times} gange giver hver ${fmt(ex,2)}.`+(alt?` Skift mellem hver ${a}. og hver ${a+1}.`:'')}
+ }
+ if(sts.length)S.last=sts[sts.length-1].t;
+}
+function pickAll(g){const n=S.nSizes;return g.vals.length===1||(n&&g.vals.length===n)?g.vals:[pickVal(g)]}
+
+function render(){
+ const t=$('txt').value;
+ const d=S.d||detect(t);
+ const nSizes=d.sizes?d.sizes.length:0;
+ const idx=Math.min(+$('size').value||0,Math.max(0,nSizes-1));
+ const st=val('st'),row=val('row'),myst=val('myst'),myrow=val('myrow');
+ let pw=null;
+ if(d.wline){const g=groups(d.wline).find(g=>g.vals.length===nSizes||g.vals.length===1);if(g)pw=g.vals.length===1?g.vals[0]:g.vals[idx]}
+ const tw=val('tw');
+ const wf=tw&&pw?tw/pw:1;
+ const extra=($('rep').value.match(/(\d+)\s*(?:\+\s*(\d+))?/)||[]);
+ const reps=[...d.reps];if(extra[1]&&+extra[1]>2)reps.push({m:+extra[1],o:+(extra[2]||0)});
+ const ok=!!(st&&row&&myst&&myrow);
+ S={d,nSizes,idx,st,row,myst,myrow,wf,reps,ok,ndl:val('ndl'),mainNeedle:d.mainNeedle,
+  sf:ok?myst/st*wf:1,rf:ok?myrow/row:1};
+ const mpg=val('mpg'),mylen=val('mylen'),myg=val('myg');
+ const dens=ok?Math.sqrt((myst/st)*(myrow/row)):1;
+ let totalG=0,skeins=0;
+ S.yarn=g=>{
+  const metersOld=mpg?g/50*mpg:null;
+  const myMpg=mylen&&myg?mylen/myg*50:null;
+  let ng;
+  if(metersOld&&myMpg){const m=metersOld*wf*dens;ng=m/myMpg*50}else ng=g*wf*dens;
+  const r=Math.ceil(ng/10)*10;totalG=Math.max(totalG,r);
+  let suf='',note=`Omregnet ${g} g → ca. ${fmt(ng)} g`+(metersOld&&myMpg?` (${fmt(metersOld*wf*dens)} m garn)`:'')+'. Læg ca. 10 % til.';
+  if(myg){skeins=Math.ceil(ng*1.1/myg);suf=` (${skeins} nøgler à ${fmt(myg)} g)`}
+  return {g:r,note,suf};
+ };
+ // output
+ const lines=t.split('\n');let html='',plain='',notes=[];S.last=null;
+ let gaugeLine=false;
+ for(const line of lines){
+  if(!line.trim()){plain+='\n';continue}
+  const ctx={gauge:/fasthed/i.test(line)};
+  const gs=groups(line);let pos=0,h='',p='';
+  const rs=gs.map(g=>transform(line,g,ctx));
+  consist(line,gs,rs);
+  for(const [gi,g] of gs.entries()){
+   const r=rs[gi];
+   h+=esc(line.slice(pos,g.start));p+=line.slice(pos,g.start);
+   const shown=String(typeof r.t==='number'?fmt(r.t,2):r.t);
+   const orig=line.slice(g.start,g.end);
+   if(r.cls==='keep'){h+=`<span class="n keep"${r.note?` title="${esc(r.note)}"`:''}>${esc(shown)}</span>`}
+   else{
+    let sup='';if(r.cls==='warn'){notes.push(r.note);sup=`<sup>${notes.length}</sup>`}
+    const changed=orig.replace(/\s+/g,' ')!==shown;
+    h+=`<span class="n ${r.cls}" title="${esc(r.note)}">${esc(shown)}${sup}</span>${changed?`<span class="o">${esc(orig)}</span>`:''}`;
+   }
+   p+=shown;
+   if(r.suf){const um=line.slice(g.end).match(/^\s*(g|gram)\b\S*/i);if(um){h+=esc(um[0])+`<span class="n ok">${esc(r.suf)}</span>`;p+=um[0]+r.suf;pos=g.end+um[0].length;continue}}
+   pos=g.end;
+  }
+  h+=esc(line.slice(pos));p+=line.slice(pos);
+  if(ctx.gauge&&ok){h+=` <span class="n ok">Din: ${fmt(myst,1)} m og ${fmt(myrow,1)} p</span>`;p+=` (din: ${fmt(myst,1)} m og ${fmt(myrow,1)} p)`}
+  const isHead=line.trim().length<34&&!/\d/.test(line)&&!/[.:]$/.test(line.trim())&&!/:/.test(line);
+  html+=isHead?`<h3>${h}</h3>`:`<p>${h}</p>`;
+  plain+=p+'\n';
+ }
+ $('out').innerHTML=t.trim()?html:'<div class="empty">Indsæt en opskrift til venstre for at se den omregnet.</div>';
+ $('notes').innerHTML=notes.length?`<h3>Noter</h3><ol>${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ol>`:'';
+ $('notes').style.display=notes.length?'':'none';
+ S.plain=plain;
+ // swatches + headline
+ swatch($('s1'),st||20,row||28,false);swatch($('s2'),myst||st||20,myrow||row||28,true);
+ $('c1').textContent=st&&row?`${fmt(st,1)} m × ${fmt(row,1)} p`:'Fasthed ikke fundet';
+ $('c2').textContent=myst&&myrow?`${fmt(myst,1)} m × ${fmt(myrow,1)} p`:'Skriv din fasthed';
+ const sizeName=nSizes?d.sizes[idx]:'';
+ if(ok){
+  const wr=st/myst,hr=row/myrow;
+  const pct=Math.round((wr-1)*100);
+  $('big').textContent=pw?`${fmt(pw*wr)} cm i stedet for ${fmt(pw)} cm`:(pct===0?'Samme størrelse':`${pct>0?'+':''}${pct} % i bredden`);
+  $('lead').textContent=(Math.abs(pct)<2?'Din maskefasthed passer næsten med opskriften.':`Trøjen bliver ${Math.abs(pct)} % ${pct<0?'smallere':'bredere'}`+(sizeName?` i størrelse ${sizeName}`:'')+'.')+` Og alt, der er talt i pinde, bliver ${fmt(Math.abs((hr-1)*100))} % ${hr<1?'kortere':'længere'}.`;
+ }else{$('big').textContent='Skriv fastheder';$('lead').textContent='Udfyld opskriftens og din strikkefasthed for at se forskellen.'}
+ const stats=[['Masker',ok?'× '+fmt(S.sf,3):'–'],['Pinde',ok?'× '+fmt(S.rf,3):'–'],['Garn i alt',totalG?`ca. ${fmt(totalG)} g`:'–'],['Nøgler inkl. 10 %',skeins?String(skeins):'–']];
+ $('stats').innerHTML=stats.map(([a,b])=>`<div class="stat"><span>${a}</span><strong>${esc(b)}</strong></div>`).join('');
+ // alerts
+ const al=[];
+ if(!ok)al.push(['','Opskriftens eller din strikkefasthed mangler, så tallene er ikke regnet om endnu.']);
+ if(ok&&Math.abs(myst/st-1)>0.12)al.push(['',`Din maskefasthed afviger ${fmt(Math.abs(myst/st-1)*100)} % fra opskriften. Så stor en forskel ændrer stoffet (tættere eller løsere). Overvej at skifte pind eller garn, før du regner om.`]);
+ if(ok&&Math.abs((myst/st)/(myrow/row)-1)>0.08)al.push(['','Dine masker har en anden form end opskriftens (forholdet mellem masker og pinde er ændret). Raglan og bærestykke rammer derfor en anden højde. Intervallerne er regnet om, men tjek bærestykkets dybde i cm.']);
+ if(nSizes===0&&t.trim())al.push(['','Jeg kunne ikke finde en linje med "Størrelser:", så tal i parenteser er ikke valgt ud fra størrelse.']);
+ if(wf!==1)al.push(['tip',`Skaleret ${fmt((wf-1)*100,1)} % i vidden ud fra ${fmt(pw)} cm → ${fmt(tw)} cm. Halsudskæring og ærmegab vokser ikke nødvendigvis i samme takt, så sammenlign med opskriftens nærmeste størrelse.`]);
+ if(tw&&!pw)al.push(['','Opskriftens overvidde blev ikke fundet, så ønsket overvidde bruges ikke.']);
+ if(notes.length)al.push(['',`${notes.length} ${notes.length===1?'sted':'steder'} skal tjekkes, markeret med orange og nummereret i noterne under opskriften.`]);
+ al.push(['tip',FIB[$('fib').value]]);
+ $('alerts').innerHTML=al.map(([c,x])=>`<li class="${c}">${esc(x)}</li>`).join('');
+ $('gfound').textContent=d.st?`Fundet i opskriften: ${fmt(d.st,1)} m og ${d.row?fmt(d.row,1)+' p':'? p'}.`:'Ingen fasthed fundet i teksten. Skriv den selv.';
+ $('wfound').textContent=pw?`Opskriftens overvidde i ${sizeName||'valgt størrelse'}: ${fmt(pw)} cm.`:'';
+ save();
+}
+
+function swatch(svg,stc,rwc,mine){
+ const cols=Math.max(1,Math.round(stc)),rows=Math.max(1,Math.round(rwc)),w=100/cols,h=100/rows;
+ const c=mine?'var(--band)':'color-mix(in srgb,var(--band) 45%,var(--mute))';
+ let p='';
+ for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const x=k*w,y=r*h;p+=`M${(x+w*.08).toFixed(2)} ${(y+h*.1).toFixed(2)}Q${(x+w*.22).toFixed(2)} ${(y+h*.85).toFixed(2)} ${(x+w*.5).toFixed(2)} ${(y+h*1.05).toFixed(2)}Q${(x+w*.78).toFixed(2)} ${(y+h*.85).toFixed(2)} ${(x+w*.92).toFixed(2)} ${(y+h*.1).toFixed(2)}`}
+ svg.innerHTML=`<rect width="100" height="100" fill="var(--panel)"/><path d="${p}" fill="none" stroke="${c}" stroke-width="${Math.min(w,h)*.22}" stroke-linecap="round"/>`;
+}
+
+function fillFromText(){
+ const d=detect($('txt').value);S.d=d;
+ const sel=$('size'),prev=sel.value;
+ sel.innerHTML=d.sizes?d.sizes.map((s,i)=>`<option value="${i}">${esc(s)}</option>`).join(''):'<option value="0">Ingen størrelser fundet</option>';
+ if(prev&&+prev<(d.sizes||[]).length)sel.value=prev;
+ if(d.st)$('st').value=d.st;if(d.row)$('row').value=d.row;if(d.mpg)$('mpg').value=Math.round(d.mpg);
+}
+function save(){try{const o={};for(const id of IDS)o[id]=$(id).value;localStorage.setItem('strik-omregner',JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem('strik-omregner')||'null');if(o&&o.txt){for(const id of IDS)if(o[id]!=null)$(id).value=o[id];return true}}catch(e){}return false}
+
+let saved=null;try{saved=JSON.parse(localStorage.getItem('strik-omregner')||'null')}catch(e){}
+if(!load()){$('txt').value=SAMPLE;$('myst').value=22;$('myrow').value=30;$('mylen').value=125;$('myg').value=50;$('fib').value='uld'}
+fillFromText();
+$('size').value=saved&&saved.size?saved.size:'1';
+if($('size').selectedIndex<0)$('size').selectedIndex=0;
+if(saved){for(const id of ['st','row','mpg'])if(saved[id])$(id).value=saved[id]}
+$('txt').addEventListener('input',()=>{fillFromText();render()});
+for(const id of IDS.slice(1))$(id).addEventListener('input',render);
+$('size').addEventListener('change',render);$('fib').addEventListener('change',render);
+$('ex').addEventListener('click',()=>{$('txt').value=SAMPLE;fillFromText();$('size').value='1';render()});
+$('clr').addEventListener('click',()=>{$('txt').value='';fillFromText();render();$('txt').focus()});
+$('showo').addEventListener('change',e=>$('out').classList.toggle('showo',e.target.checked));
+$('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(S.plain||'');e.target.textContent='Kopieret'}catch(err){e.target.textContent='Kunne ikke kopiere'}setTimeout(()=>e.target.textContent='Kopiér tekst',1600)});
+async function ocr(files){
+ if(!files.length)return;
+ const box=$('ocr'),bar=$('ocrbar'),tx=$('ocrtxt');box.hidden=false;
+ const say=(t,f)=>{tx.textContent=t;if(f!=null)bar.style.width=Math.round(f*100)+'%'};
+ try{
+  if(!window.Tesseract){say('Henter tekstgenkendelse (første gang ca. 5 MB) …',0.02);await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('net'));document.head.appendChild(sc)})}
+  let page=0;const n=files.length;
+  const w=await Tesseract.createWorker('dan',1,{logger:m=>{if(m.status==='recognizing text')say(`Læser billede ${page+1} af ${n} …`,(page+m.progress)/n);else say('Forbereder dansk tekstgenkendelse …',null)}});
+  let all='';
+  for(const f of files){const r=await w.recognize(f);all+=(all?'\n\n':'')+r.data.text.trim();page++}
+  await w.terminate();
+  const t=$('txt');t.value=(t.value.trim()&&!confirm0()?t.value.trim()+'\n\n':'')+clean(all);
+  fillFromText();render();
+  say(`Færdig. ${n===1?'Billedet':'Billederne'} er læst ind. Tjek tallene i teksten, især 1/l, 0/O og parenteser.`,1);
+ }catch(e){say(e.message==='net'?'Kunne ikke hente tekstgenkendelsen. Tjek internetforbindelsen.':'Billedet kunne ikke læses: '+e.message,0)}
+ $('img').value='';
+}
+function confirm0(){return $('txt').value.trim()===SAMPLE.trim()}
+function clean(t){return t.replace(/[“”]/g,'"').replace(/(\d)\s*[lI|](?=\s*\))/g,'$11').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n')}
+$('img').addEventListener('change',e=>ocr([...e.target.files]));
+document.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].filter(x=>x.type.startsWith('image/'));if(f.length){e.preventDefault();ocr(f)}});
+render();
+}
+</script>
+</body>
+</html>

@@ -2,7 +2,8 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7a1f4e">
 <title>Strikkeopskrift-omregner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
@@ -19,7 +20,7 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Karla,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;letter-spacing:-.02em;margin:0}
-.band{padding:clamp(22px,3vw,40px) max(4vw,16px)}
+.band{padding:clamp(22px,3vw,40px) max(4vw,16px,env(safe-area-inset-right,0px)) clamp(22px,3vw,40px) max(4vw,16px,env(safe-area-inset-left,0px))}
 header.band{background:var(--band);color:var(--bandink)}
 header h1{font-size:clamp(30px,4.2vw,46px);text-wrap:balance}
 header p{margin:.5em 0 0;max-width:62ch;opacity:.92}
@@ -79,8 +80,10 @@ button:hover{filter:brightness(1.1)}
 .notes ol{margin:0;padding-left:1.4em;display:grid;gap:6px;font-size:15px}
 .small{font-size:13px;color:var(--mute)}
 .empty{padding:30px;text-align:center;color:var(--mute)}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}main{order:-1}aside{order:0}.pic{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.paperhead h2{font-size:24px}}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.pic{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.paperhead h2{font-size:24px}header.band{padding-block:18px}header p{font-size:15px}textarea{min-height:150px}.pic{padding:14px;gap:12px}.sw{gap:10px}.paper{padding:14px}#out p{font-size:17px;line-height:1.6}.n{padding:1px 4px}.btns>*{flex:1 1 auto;justify-content:center}}
+.pop{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:560px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:14px 44px 14px 16px;font-size:15px;box-shadow:0 6px 24px rgb(0 0 0/.25);z-index:9}
+.pop button{position:absolute;top:4px;right:4px;min-height:40px;width:40px;padding:0;background:transparent;border:0;color:inherit;font-size:22px}
 @media(prefers-reduced-motion:no-preference){.sw svg path{transition:opacity .3s}}
 </style>
 </head>
@@ -95,7 +98,7 @@ button:hover{filter:brightness(1.1)}
 <fieldset>
 <legend>Opskriften</legend>
 <textarea id="txt" spellcheck="false" aria-label="Opskriftens tekst"></textarea>
-<div class="btns"><label class="upl" for="img">Læs fra billede</label><input id="img" type="file" accept="image/*" multiple hidden><button class="ghost" id="ex" type="button">Indsæt eksempel</button><button class="ghost" id="clr" type="button">Ryd</button></div>
+<div class="btns"><label class="upl" for="img">Foto af opskrift</label><input id="img" type="file" accept="image/*" multiple hidden><button class="ghost" id="ex" type="button">Indsæt eksempel</button><button class="ghost" id="clr" type="button">Ryd</button></div>
 <div class="ocr" id="ocr" hidden><div class="bar"><i id="ocrbar"></i></div><span id="ocrtxt"></span></div>
 <label for="size">Størrelse</label>
 <select id="size"></select>
@@ -103,18 +106,18 @@ button:hover{filter:brightness(1.1)}
 <fieldset>
 <legend>Strikkefasthed pr. 10 cm</legend>
 <div class="row2">
-<div><label for="st">Opskrift, masker</label><input id="st" type="number" inputmode="decimal" step="0.5" min="1"></div>
-<div><label for="row">Opskrift, pinde</label><input id="row" type="number" inputmode="decimal" step="0.5" min="1"></div>
-<div><label for="myst">Din, masker</label><input id="myst" type="number" inputmode="decimal" step="0.5" min="1"></div>
-<div><label for="myrow">Din, pinde</label><input id="myrow" type="number" inputmode="decimal" step="0.5" min="1"></div>
+<div><label for="st">Opskrift, masker</label><input id="st" type="text" inputmode="decimal" step="0.5" min="1"></div>
+<div><label for="row">Opskrift, pinde</label><input id="row" type="text" inputmode="decimal" step="0.5" min="1"></div>
+<div><label for="myst">Din, masker</label><input id="myst" type="text" inputmode="decimal" step="0.5" min="1"></div>
+<div><label for="myrow">Din, pinde</label><input id="myrow" type="text" inputmode="decimal" step="0.5" min="1"></div>
 </div>
 <div class="found" id="gfound"></div>
 </fieldset>
 <fieldset>
 <legend>Størrelse og pind</legend>
 <div class="row2">
-<div><label for="tw">Ønsket overvidde, cm</label><input id="tw" type="number" inputmode="decimal" min="1" placeholder="som opskrift"></div>
-<div><label for="ndl">Din pind, mm</label><input id="ndl" type="number" inputmode="decimal" step="0.25" min="1" placeholder="valgfri"></div>
+<div><label for="tw">Ønsket overvidde, cm</label><input id="tw" type="text" inputmode="decimal" min="1" placeholder="som opskrift"></div>
+<div><label for="ndl">Din pind, mm</label><input id="ndl" type="text" inputmode="decimal" step="0.25" min="1" placeholder="valgfri"></div>
 </div>
 <div class="small" id="wfound"></div>
 <label for="rep">Ekstra mønsterrapport (fx 12 eller 10+1)</label>
@@ -123,10 +126,10 @@ button:hover{filter:brightness(1.1)}
 <fieldset>
 <legend>Garn</legend>
 <div class="row2">
-<div><label for="mpg">Opskrift, m pr. 50 g</label><input id="mpg" type="number" inputmode="decimal" min="1"></div>
+<div><label for="mpg">Opskrift, m pr. 50 g</label><input id="mpg" type="text" inputmode="decimal" min="1"></div>
 <div><label for="fib">Dit garns fiber</label><select id="fib"><option value="uld">Uld</option><option value="sw">Superwash-uld</option><option value="bom">Bomuld</option><option value="hor">Hør / silke</option><option value="alp">Alpaka</option><option value="moh">Mohair</option><option value="akr">Akryl / blanding</option></select></div>
-<div><label for="mylen">Dit garn, m pr. nøgle</label><input id="mylen" type="number" inputmode="decimal" min="1"></div>
-<div><label for="myg">Dit garn, g pr. nøgle</label><input id="myg" type="number" inputmode="decimal" min="1"></div>
+<div><label for="mylen">Dit garn, m pr. nøgle</label><input id="mylen" type="text" inputmode="decimal" min="1"></div>
+<div><label for="myg">Dit garn, g pr. nøgle</label><input id="myg" type="text" inputmode="decimal" min="1"></div>
 </div>
 </fieldset>
 </aside>
@@ -142,6 +145,7 @@ button:hover{filter:brightness(1.1)}
 <ul class="alerts" id="alerts"></ul>
 <section class="paper">
 <div class="paperhead"><h2>Din tilpassede opskrift</h2><div class="btns" style="margin:0"><label class="tg"><input type="checkbox" id="showo"> Vis opskriftens tal</label><button id="copy" type="button">Kopiér tekst</button></div></div>
+<div class="small" style="margin:-4px 0 10px">Tryk på et markeret tal for at se, hvordan det er regnet ud.</div>
 <div class="legend"><span><span class="n ok">168</span> omregnet</span><span><span class="n warn">172</span> tjek, se note</span><span><span class="n info">5 cm</span> mål, uændret</span></div>
 <div id="out"></div>
 <div class="notes" id="notes"></div>
@@ -150,6 +154,7 @@ button:hover{filter:brightness(1.1)}
 </main>
 </div>
 </div>
+<div class="pop" id="tip" hidden role="status"><span id="tiptx"></span><button type="button" id="tipx" aria-label="Luk">×</button></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -459,6 +464,9 @@ async function ocr(files){
 }
 function confirm0(){return $('txt').value.trim()===SAMPLE.trim()}
 function clean(t){return t.replace(/[“”]/g,'"').replace(/(\d)\s*[lI|](?=\s*\))/g,'$11').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n')}
+$('out').addEventListener('click',e=>{const n=e.target.closest('.n[title]');if(!n||!n.title)return;$('tiptx').textContent=n.title;$('tip').hidden=false});
+$('tipx').addEventListener('click',()=>$('tip').hidden=true);
+document.addEventListener('click',e=>{if(!e.target.closest('.n,.pop'))$('tip').hidden=true});
 $('img').addEventListener('change',e=>ocr([...e.target.files]));
 document.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].filter(x=>x.type.startsWith('image/'));if(f.length){e.preventDefault();ocr(f)}});
 render();
